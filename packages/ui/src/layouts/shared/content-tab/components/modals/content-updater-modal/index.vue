@@ -201,7 +201,7 @@
 				<span>{{
 					warning ??
 					formatMessage(
-						incompatibilityWarningMode
+						incompatibilityWarningMode || installMode
 							? messages.incompatibilityWarning
 							: isApp
 								? messages.updateWarningApp
@@ -217,7 +217,7 @@
 				<Button
 					v-tooltip="props.actionDisabled ? props.actionDisabledTooltip : undefined"
 					type="colored"
-					:color="incompatibilityWarningMode ? 'orange' : 'brand'"
+					:color="showInstallAnyway ? 'orange' : 'brand'"
 					:disabled="
 						actionLoading ||
 						props.actionDisabled ||
@@ -231,18 +231,22 @@
 					{{
 						actionLoading
 							? formatMessage(commonMessages.installingLabel)
-							: incompatibilityWarningMode
+							: showInstallAnyway
 								? formatMessage(messages.installAnywayButton)
-								: formatMessage(
-										isDowngrade
-											? messages.downgradeToVersion
-											: switchMode
-												? messages.switchToVersion
-												: messages.updateToVersion,
-										{
+								: installMode
+									? formatMessage(messages.installVersion, {
 											version: selectedVersion?.version_number ?? '...',
-										},
-									)
+										})
+									: formatMessage(
+											isDowngrade
+												? messages.downgradeToVersion
+												: switchMode
+													? messages.switchToVersion
+													: messages.updateToVersion,
+											{
+												version: selectedVersion?.version_number ?? '...',
+											},
+										)
 					}}
 				</Button>
 			</div>
@@ -405,6 +409,10 @@ const messages = defineMessages({
 		id: 'instances.updater-modal.install-anyway',
 		defaultMessage: 'Install anyway',
 	},
+	installVersion: {
+		id: 'instances.updater-modal.install-version',
+		defaultMessage: 'Install {version}',
+	},
 })
 
 const props = withDefaults(
@@ -419,7 +427,7 @@ const props = withDefaults(
 		projectIconUrl?: string
 		projectName?: string
 		header?: string
-		mode?: 'version' | 'incompatibility-warning'
+		mode?: 'version' | 'incompatibility-warning' | 'install'
 		warning?: string
 		actionLoading?: boolean
 		/** Whether versions are currently being loaded */
@@ -446,8 +454,9 @@ const props = withDefaults(
 
 const isModpack = computed(() => props.projectType === 'modpack')
 const incompatibilityWarningMode = computed(() => props.mode === 'incompatibility-warning')
+const installMode = computed(() => props.mode === 'install')
 const defaultHeader = computed(() => {
-	if (incompatibilityWarningMode.value) {
+	if (incompatibilityWarningMode.value || installMode.value) {
 		return formatMessage(messages.incompatibilityWarningHeader)
 	}
 
@@ -509,7 +518,17 @@ function isVersionCompatible(version: Labrinth.Versions.v2.Version): boolean {
 }
 
 const currentVersion = computed(() => props.versions.find((v) => v.id === props.currentVersionId))
-const showUpdateWarning = computed(() => !isModpack.value)
+const selectedVersionIncompatible = computed(
+	() => !!selectedVersion.value && !isVersionCompatible(selectedVersion.value),
+)
+const showInstallAnyway = computed(
+	() =>
+		incompatibilityWarningMode.value ||
+		(installMode.value && !isModpack.value && selectedVersionIncompatible.value),
+)
+const showUpdateWarning = computed(() =>
+	installMode.value ? !!props.warning || showInstallAnyway.value : !isModpack.value,
+)
 
 const isDowngrade = computed(() => {
 	if (!selectedVersion.value || !currentVersion.value) return false
@@ -631,7 +650,7 @@ function handleVersionSelect(version: Labrinth.Versions.v2.Version) {
 function handleUpdate(event: MouseEvent) {
 	if (props.actionLoading || props.actionDisabled) return
 	if (selectedVersion.value) {
-		if (incompatibilityWarningMode.value) {
+		if (incompatibilityWarningMode.value || installMode.value) {
 			emitUpdate(selectedVersion.value, event, { hide: false })
 			return
 		}

@@ -1010,6 +1010,7 @@ function handleDropdownKeydown(event: KeyboardEvent) {
 
 function handleSearchKeydown(event: KeyboardEvent) {
 	if (event.key === 'Escape') {
+		if (!isOpen.value) return
 		event.preventDefault()
 		closeDropdown()
 	} else if (event.key === 'ArrowDown') {
