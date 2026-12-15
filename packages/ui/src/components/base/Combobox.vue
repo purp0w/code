@@ -333,7 +333,6 @@ const props = withDefaults(
 		triggerSize?: ButtonSize
 		triggerInteraction?: ButtonInteraction
 		dropdownClass?: string
-		/** `menu` renders the darker, compact panel used by overflow menus. */
 		dropdownVariant?: 'default' | 'menu'
 		animateDropdown?: boolean
 		/** Additional selectors to ignore when detecting outside clicks */
@@ -354,7 +353,6 @@ const props = withDefaults(
 		selectSearchTextOnFocus?: boolean
 		/** Show a search icon in the searchable input */
 		showSearchIcon?: boolean
-		/** Icon for the searchable input; shown instead of the search icon */
 		searchIcon?: Component
 		searchType?: 'text' | 'search'
 		searchName?: string
