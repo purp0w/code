@@ -1156,10 +1156,6 @@ const messages = defineMessages({
 		id: 'layout.nav.my-servers',
 		defaultMessage: 'My servers',
 	},
-	switchAccount: {
-		id: 'layout.nav.switch-account',
-		defaultMessage: 'Switch account',
-	},
 	addAccount: {
 		id: 'layout.nav.add-account',
 		defaultMessage: 'Add account',
@@ -1435,7 +1431,7 @@ const userMenuOptions = computed(() => {
 		},
 		{
 			id: 'switch-account',
-			label: formatMessage(messages.switchAccount),
+			label: formatMessage(commonMessages.switchAccountButton),
 			icon: ArrowLeftRightIcon,
 			type: 'submenu',
 			options: accountSwitcherOptions.value,
