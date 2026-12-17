@@ -1,6 +1,9 @@
 name: Modrinth App dev build
 
 on:
+  push:
+    branches:
+      - 'fix/**'
   workflow_dispatch:
     inputs:
       environment:
